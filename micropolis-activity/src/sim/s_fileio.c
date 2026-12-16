@@ -591,7 +591,7 @@ SaveCityAs(char *filename)
       cp = filename;
     filename = (char *)ckalloc(strlen(cp) + 1);
     strcpy(filename, cp);
-    setCityName(cp);
+    setCityName(filename);
     DidSaveCity();
   } else {
     sprintf(msg, "Unable to save the city to the file named \"%s\". %s",

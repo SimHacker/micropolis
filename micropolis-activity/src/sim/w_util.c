@@ -227,7 +227,11 @@ setAnyCityName(char *name)
 {
   char buf[1024];
 
-  CityName = name;
+  /* A copy: name is often a Tcl argument, whose storage Tcl reuses as
+     soon as the command returns. The old name is not freed, as the
+     first one may be a string constant. */
+  CityName = (char *)ckalloc(strlen(name) + 1);
+  strcpy(CityName, name);
   sprintf(buf, "UISetCityName {%s}", CityName);
   Eval(buf);
 }
