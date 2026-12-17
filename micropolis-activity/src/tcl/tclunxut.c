@@ -578,8 +578,7 @@ Tcl_CreatePipeline(interp, argc, argv, pidArrayPtr, inPipePtr,
 	    int length;
 
 	    strcpy(inName, TMP_STDIN_NAME);
-	    mkstemp(inName);
-	    inputId = open(inName, O_RDWR|O_CREAT|O_TRUNC, 0600);
+	    inputId = mkstemp(inName);
 	    if (inputId < 0) {
 		Tcl_AppendResult(interp,
 			"couldn't create input file for command: ",
@@ -675,8 +674,7 @@ Tcl_CreatePipeline(interp, argc, argv, pidArrayPtr, inPipePtr,
 	char errName[sizeof(TMP_STDERR_NAME) + 1];
 
 	strcpy(errName, TMP_STDERR_NAME);
-	mkstemp(errName);
-	errorId = open(errName, O_WRONLY|O_CREAT|O_TRUNC, 0600);
+	errorId = mkstemp(errName);
 	if (errorId < 0) {
 	    errFileError:
 	    Tcl_AppendResult(interp,

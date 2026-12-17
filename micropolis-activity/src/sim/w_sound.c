@@ -129,7 +129,7 @@ StartBulldozer(void)
 StopBulldozer(void)
 {
   if ((!UserSoundOn) || (!SoundInitialized)) return;
-  DoStopSound("1");
+  DoStopSound("edit", "1");
   Dozing = 0;
 }
 
@@ -152,10 +152,10 @@ DoStartSound(char *channel, char *id)
 }
 
 
-DoStopSound(char *id)
+DoStopSound(char *channel, char *id)
 {
   char buf[256];
 
-  sprintf(buf, "UIStopSound %s", id);
+  sprintf(buf, "UIStopSound %s %s", channel, id);
   Eval(buf);
 }
