@@ -157,3 +157,5 @@ going away, nor a Tk send on its own: those all repaint. It follows a
 test that sends to the game from wish around the new year; the gray
 rectangle runs from (0,0) to about (200,180), a default 200x200 Tk main
 window's footprint, and covers the history graph too.
+Sends from wish in October to December 1900 leave the panel whole, so
+the next test should send across January itself.
