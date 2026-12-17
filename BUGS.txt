@@ -152,3 +152,8 @@ At the first January (1901 in a city generated with -g), the head
 window's control panel loses its demand and evaluation icons, and a
 gray area covers the left part of the message log. It happens with one
 player or several, on Debian bookworm with Xvfb at depth 24.
+It is not the year change alone, nor a window covering the panel and
+going away, nor a Tk send on its own: those all repaint. It follows a
+test that sends to the game from wish around the new year; the gray
+rectangle runs from (0,0) to about (200,180), a default 200x200 Tk main
+window's footprint, and covers the history graph too.
