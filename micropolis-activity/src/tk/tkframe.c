@@ -29,6 +29,8 @@ static char rcsid[] = "$Header: /user6/ouster/wish/RCS/tkFrame.c,v 1.27 92/08/21
  */
 
 typedef struct {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the frame.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
@@ -201,6 +203,7 @@ Tk_FrameCmd(clientData, interp, argc, argv)
     Tk_SetClass(new, className);
     framePtr = (Frame *) ckalloc(sizeof(Frame));
     framePtr->tkwin = new;
+    framePtr->display = Tk_Display(new);
     framePtr->interp = interp;
     framePtr->screenName = screenUid;
     framePtr->border = NULL;
@@ -312,7 +315,7 @@ DestroyFrame(clientData)
 	ckfree(framePtr->geometry);
     }
     if (framePtr->cursor != None) {
-	Tk_FreeCursor(framePtr->cursor);
+	Tk_FreeCursor(framePtr->display, framePtr->cursor);
     }
     ckfree((char *) framePtr);
 }

@@ -434,10 +434,10 @@ TkWmDeadWindow(winPtr)
 	}
     }
     if (wmPtr->hints.flags & IconPixmapHint) {
-	Tk_FreeBitmap(wmPtr->hints.icon_pixmap);
+	Tk_FreeBitmap(winPtr->display, wmPtr->hints.icon_pixmap);
     }
     if (wmPtr->hints.flags & IconMaskHint) {
-	Tk_FreeBitmap(wmPtr->hints.icon_mask);
+	Tk_FreeBitmap(winPtr->display, wmPtr->hints.icon_mask);
     }
     if (wmPtr->flags & WM_UPDATE_PENDING) {
 	Tk_CancelIdleCall(UpdateGeometryInfo, (ClientData) winPtr);
@@ -807,13 +807,13 @@ Tk_WmCmd(clientData, interp, argc, argv)
 	}
 	if (argc == 3) {
 	    if (wmPtr->hints.flags & IconPixmapHint) {
-		interp->result = Tk_NameOfBitmap(wmPtr->hints.icon_pixmap);
+		interp->result = Tk_NameOfBitmap(winPtr->display, wmPtr->hints.icon_pixmap);
 	    }
 	    return TCL_OK;
 	}
 	if (*argv[3] == '\0') {
 	    if (wmPtr->hints.icon_pixmap != None) {
-		Tk_FreeBitmap(wmPtr->hints.icon_pixmap);
+		Tk_FreeBitmap(winPtr->display, wmPtr->hints.icon_pixmap);
 	    }
 	    wmPtr->hints.flags &= ~IconPixmapHint;
 	} else {
@@ -859,13 +859,13 @@ Tk_WmCmd(clientData, interp, argc, argv)
 	}
 	if (argc == 3) {
 	    if (wmPtr->hints.flags & IconMaskHint) {
-		interp->result = Tk_NameOfBitmap(wmPtr->hints.icon_mask);
+		interp->result = Tk_NameOfBitmap(winPtr->display, wmPtr->hints.icon_mask);
 	    }
 	    return TCL_OK;
 	}
 	if (*argv[3] == '\0') {
 	    if (wmPtr->hints.icon_mask != None) {
-		Tk_FreeBitmap(wmPtr->hints.icon_mask);
+		Tk_FreeBitmap(winPtr->display, wmPtr->hints.icon_mask);
 	    }
 	    wmPtr->hints.flags &= ~IconMaskHint;
 	} else {

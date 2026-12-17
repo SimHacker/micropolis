@@ -60,11 +60,16 @@ typedef struct {
 
 /*
  * Hash table that maps from bitmap identifiers to the TkBitmap structure
- * for the bitmap.  This table is indexed by Bitmap ids, and is used by
- * Tk_FreeBitmap.
+ * for the bitmap.  This table is indexed by display and X identifier:
+ * two displays can hand out the same identifier, and Micropolis opens one
+ * display per player.  It is used by Tk_FreeBitmap.
  */
 
 static Tcl_HashTable idTable;
+typedef struct {
+    Display *display;		/* Display the identifier belongs to. */
+    XID id;			/* X identifier. */
+} IdKey;
 
 /*
  * For each call to Tk_DefineBitmap one of the following structures is
@@ -140,6 +145,7 @@ Tk_GetBitmap(interp, tkwin, string)
 {
     NameKey key;
     Tcl_HashEntry *nameHashPtr, *idHashPtr, *predefHashPtr;
+    IdKey idKey;
     register TkBitmap *bitmapPtr;
     PredefBitmap *predefPtr;
     int new;
@@ -207,11 +213,14 @@ Tk_GetBitmap(interp, tkwin, string)
     bitmapPtr->display = Tk_Display(tkwin);
     bitmapPtr->refCount = 1;
     bitmapPtr->hashPtr = nameHashPtr;
-    idHashPtr = Tcl_CreateHashEntry(&idTable, (char *) bitmapPtr->bitmap,
-	    &new);
+    idKey.display = bitmapPtr->display;
+    idKey.id = bitmapPtr->bitmap;
+    idHashPtr = Tcl_CreateHashEntry(&idTable, (char *) &idKey, &new);
     if (!new) {
-/* deh patched to support multiple displays */
-/*	panic("bitmap already registered in Tk_GetBitmap"); */
+	/*
+	 * The same X resource on the same display under a second name.
+	 * It stays allocated, since the first name no longer finds it.
+	 */
         bitmapPtr->refCount = 1000;
     }
     Tcl_SetHashValue(nameHashPtr, bitmapPtr);
@@ -292,10 +301,12 @@ Tk_DefineBitmap(interp, name, source, width, height)
  */
 
 Tk_Uid
-Tk_NameOfBitmap(bitmap)
+Tk_NameOfBitmap(display, bitmap)
+    Display *display;			/* Display bitmap belongs to. */
     Pixmap bitmap;			/* Bitmap whose name is wanted. */
 {
     Tcl_HashEntry *idHashPtr;
+    IdKey idKey;
     TkBitmap *bitmapPtr;
 
     if (!initialized) {
@@ -303,7 +314,9 @@ Tk_NameOfBitmap(bitmap)
 	panic("Tk_NameOfBitmap received unknown bitmap argument");
     }
 
-    idHashPtr = Tcl_FindHashEntry(&idTable, (char *) bitmap);
+    idKey.display = display;
+    idKey.id = bitmap;
+    idHashPtr = Tcl_FindHashEntry(&idTable, (char *) &idKey);
     if (idHashPtr == NULL) {
 	goto unknown;
     }
@@ -331,12 +344,14 @@ Tk_NameOfBitmap(bitmap)
  */
 
 void
-Tk_SizeOfBitmap(bitmap, widthPtr, heightPtr)
+Tk_SizeOfBitmap(display, bitmap, widthPtr, heightPtr)
+    Display *display;			/* Display bitmap belongs to. */
     Pixmap bitmap;			/* Bitmap whose size is wanted. */
     unsigned int *widthPtr;		/* Store bitmap width here. */
     unsigned int *heightPtr;		/* Store bitmap height here. */
 {
     Tcl_HashEntry *idHashPtr;
+    IdKey idKey;
     TkBitmap *bitmapPtr;
 
     if (!initialized) {
@@ -344,7 +359,9 @@ Tk_SizeOfBitmap(bitmap, widthPtr, heightPtr)
 	panic("Tk_SizeOfBitmap received unknown bitmap argument");
     }
 
-    idHashPtr = Tcl_FindHashEntry(&idTable, (char *) bitmap);
+    idKey.display = display;
+    idKey.id = bitmap;
+    idHashPtr = Tcl_FindHashEntry(&idTable, (char *) &idKey);
     if (idHashPtr == NULL) {
 	goto unknownBitmap;
     }
@@ -372,17 +389,21 @@ Tk_SizeOfBitmap(bitmap, widthPtr, heightPtr)
  */
 
 void
-Tk_FreeBitmap(bitmap)
+Tk_FreeBitmap(display, bitmap)
+    Display *display;			/* Display bitmap belongs to. */
     Pixmap bitmap;			/* Bitmap to be released. */
 {
     Tcl_HashEntry *idHashPtr;
+    IdKey idKey;
     register TkBitmap *bitmapPtr;
 
     if (!initialized) {
 	panic("Tk_FreeBitmap called before Tk_GetBitmap");
     }
 
-    idHashPtr = Tcl_FindHashEntry(&idTable, (char *) bitmap);
+    idKey.display = display;
+    idKey.id = bitmap;
+    idHashPtr = Tcl_FindHashEntry(&idTable, (char *) &idKey);
     if (idHashPtr == NULL) {
 	panic("Tk_FreeBitmap received unknown bitmap argument");
     }
@@ -486,7 +507,7 @@ BitmapInit()
     Tcl_InitHashTable(&nameTable, sizeof(NameKey)/sizeof(int));
     Tcl_InitHashTable(&dataTable, sizeof(DataKey)/sizeof(int));
     Tcl_InitHashTable(&predefTable, TCL_ONE_WORD_KEYS);
-    Tcl_InitHashTable(&idTable, TCL_ONE_WORD_KEYS);
+    Tcl_InitHashTable(&idTable, sizeof(IdKey)/sizeof(int));
 
     Tk_DefineBitmap(dummy, Tk_GetUid("gray50"), (char *)gray50_bits,
 		    gray50_width, gray50_height);

@@ -629,6 +629,39 @@ ReallyStartMicropolisTimer(ClientData clientData)
 }
 
 
+/*
+ * After CatchXIOError's longjmp: the Tcl frames and Tk handlers it jumped
+ * out of were on the stack, so they are forgotten, and the simulation's
+ * timer, which rearms only after a step returns, is set again. Then, the
+ * first time, the Tcl drops the player whose display it was.
+ */
+DropLostDisplay(int first)
+{
+  Interp *iPtr = (Interp *) tk_mainInterp;
+  Display *dpy = XLostDisplay;
+  char buf[256];
+
+  iPtr->numLevels = 0;
+  iPtr->framePtr = NULL;
+  iPtr->varFramePtr = NULL;
+  Tcl_ResetResult(tk_mainInterp);
+  TkResetHandlers();
+  StopMicropolisTimer();
+  if (SimSpeed) {
+    StartMicropolisTimer();
+  }
+  if (first) {
+    Tk_DeleteFileHandler(ConnectionNumber(dpy));
+    ForgetXDisplay(dpy);
+  }
+  XLostArmed = 1;
+  if (first) {
+    sprintf(buf, "UIDisplayLost {%.200s}", DisplayString(dpy));
+    Eval(buf);
+  }
+}
+
+
 StartMicropolisTimer()
 {
   if (sim_timer_idle == 0) {
@@ -758,6 +791,10 @@ tk_main()
     fprintf(stderr, "%s\n", tk_mainInterp->result);
     sim_really_exit(1); // Just sets tkMustExit and ExitReturn
   }
+  XMainDisplay = Tk_Display(MainWindow);
+  XSetIOErrorHandler(CatchXIOError);
+  /* A write to a player's X server that reset the connection is EPIPE for Xlib to report, not a signal that ends the game. */
+  signal(SIGPIPE, SIG_IGN);
   Tk_SetClass(MainWindow, "Tk");
   Tk_CreateEventHandler(MainWindow, StructureNotifyMask,
 			StructureProc, (ClientData) NULL);
@@ -825,6 +862,13 @@ tk_main()
   }
   fflush(stdout);
 
+  {
+    int lost = setjmp(XLostJump);
+    if (lost != 0) {
+      DropLostDisplay(lost == 1);
+    }
+  }
+  XLostArmed = 1;
   Tk_MainLoop();
 
   sim_exit(0); // Just sets tkMustExit and ExitReturn

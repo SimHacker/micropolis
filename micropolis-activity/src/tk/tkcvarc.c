@@ -114,7 +114,8 @@ static int		ConfigureArc _ANSI_ARGS_((
 			    char **argv, int flags));
 static int		CreateArc _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    struct Tk_Item *itemPtr, int argc, char **argv));
-static void		DeleteArc _ANSI_ARGS_((Tk_Item *itemPtr));
+static void		DeleteArc _ANSI_ARGS_((Tk_Canvas *canvasPtr,
+			    Tk_Item *itemPtr));
 static void		DisplayArc _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    Tk_Item *itemPtr, Drawable dst));
 static int		HorizLineToArc _ANSI_ARGS_((double x1, double x2,
@@ -249,7 +250,7 @@ CreateArc(canvasPtr, itemPtr, argc, argv)
     }
 
     if (ConfigureArc(canvasPtr, itemPtr, argc-4, argv+4, 0) != TCL_OK) {
-	DeleteArc(itemPtr);
+	DeleteArc(canvasPtr, itemPtr);
 	return TCL_ERROR;
     }
     return TCL_OK;
@@ -448,7 +449,8 @@ ConfigureArc(canvasPtr, itemPtr, argc, argv, flags)
  */
 
 static void
-DeleteArc(itemPtr)
+DeleteArc(canvasPtr, itemPtr)
+    Tk_Canvas *canvasPtr;		/* Canvas containing item. */
     Tk_Item *itemPtr;			/* Item that is being deleted. */
 {
     register ArcItem *arcPtr = (ArcItem *) itemPtr;
@@ -463,7 +465,7 @@ DeleteArc(itemPtr)
 	Tk_FreeColor(arcPtr->fillColor);
     }
     if (arcPtr->fillStipple != None) {
-	Tk_FreeBitmap(arcPtr->fillStipple);
+	Tk_FreeBitmap(canvasPtr->display, arcPtr->fillStipple);
     }
     if (arcPtr->outlineGC != None) {
 	Tk_FreeGC(arcPtr->outlineGC);

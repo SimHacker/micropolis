@@ -289,7 +289,7 @@ TkTextTagCmd(textPtr, interp, argc, argv)
 
 	    ChangeTagPriority(textPtr, tagPtr, textPtr->numTags-1);
 	    textPtr->numTags -= 1;
-	    TkTextFreeTag(tagPtr);
+	    TkTextFreeTag(textPtr, tagPtr);
 	}
     } else if ((c == 'l') && (strncmp(argv[2], "lower", length) == 0)) {
 	TkTextTag *tagPtr2;
@@ -596,20 +596,21 @@ FindTag(interp, textPtr, tagName)
  */
 
 void
-TkTextFreeTag(tagPtr)
+TkTextFreeTag(textPtr, tagPtr)
+    TkText *textPtr;			/* Text widget the tag belongs to. */
     register TkTextTag *tagPtr;		/* Tag being deleted. */
 {
     if (tagPtr->border != None) {
 	Tk_Free3DBorder(tagPtr->border);
     }
     if (tagPtr->bgStipple != None) {
-	Tk_FreeBitmap(tagPtr->bgStipple);
+	Tk_FreeBitmap(textPtr->display, tagPtr->bgStipple);
     }
     if (tagPtr->fgColor != None) {
 	Tk_FreeColor(tagPtr->fgColor);
     }
     if (tagPtr->fgStipple != None) {
-	Tk_FreeBitmap(tagPtr->fgStipple);
+	Tk_FreeBitmap(textPtr->display, tagPtr->fgStipple);
     }
     ckfree((char *) tagPtr);
 }

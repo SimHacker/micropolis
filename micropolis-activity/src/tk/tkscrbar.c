@@ -30,6 +30,8 @@ static char rcsid[] = "$Header: /user6/ouster/wish/RCS/tkScrollbar.c,v 1.35 92/0
  */
 
 typedef struct {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the scrollbar.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
@@ -260,6 +262,7 @@ Tk_ScrollbarCmd(clientData, interp, argc, argv)
 
     scrollPtr = (Scrollbar *) ckalloc(sizeof(Scrollbar));
     scrollPtr->tkwin = new;
+    scrollPtr->display = Tk_Display(new);
     scrollPtr->interp = interp;
     scrollPtr->command = NULL;
     scrollPtr->bgBorder = NULL;
@@ -452,7 +455,7 @@ DestroyScrollbar(clientData)
 	Tk_FreeGC(scrollPtr->copyGC);
     }
     if (scrollPtr->cursor != None) {
-	Tk_FreeCursor(scrollPtr->cursor);
+	Tk_FreeCursor(scrollPtr->display, scrollPtr->cursor);
     }
     ckfree((char *) scrollPtr);
 }

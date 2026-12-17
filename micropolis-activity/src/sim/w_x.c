@@ -216,6 +216,59 @@ printf("GOT X ERROR code %d request code %d %d\n",
 }
 
 
+/*
+ * A display's connection failed: another player's machine went away. The
+ * first display, this machine's own, ends Micropolis as Xlib would. Any
+ * other goes back to the main loop (w_tk.c), which drops that player. Xlib
+ * exits if this returns. A display already dropped can fail again while
+ * its windows are freed; then the main loop only picks up where it was.
+ */
+Display *XMainDisplay = NULL;
+Display *XLostDisplay = NULL;
+jmp_buf XLostJump;
+int XLostArmed = 0;
+#define MAX_DROPPED 64
+static Display *XDropped[MAX_DROPPED];
+static int XDroppedCount = 0;
+
+int
+CatchXIOError(Display *dpy)
+{
+  int i;
+
+  if (XLostArmed && (dpy != XMainDisplay)) {
+    XLostArmed = 0;
+    XLostDisplay = dpy;
+    for (i = 0; i < XDroppedCount; i++) {
+      if (XDropped[i] == dpy) {
+        longjmp(XLostJump, 2);
+      }
+    }
+    if (XDroppedCount < MAX_DROPPED) {
+      XDropped[XDroppedCount++] = dpy;
+    }
+    longjmp(XLostJump, 1);
+  }
+  fprintf(stderr, "Micropolis: lost X display %s\n", DisplayString(dpy));
+  exit(1);
+  return (0);
+}
+
+
+/* Takes a lost display out of the list, so nothing flushes or syncs it again. */
+ForgetXDisplay(Display *dpy)
+{
+  XDisplay **xdp;
+
+  for (xdp = &XDisplays; *xdp != NULL; xdp = &(*xdp)->next) {
+    if ((*xdp)->dpy == dpy) {
+      *xdp = (*xdp)->next;
+      return;
+    }
+  }
+}
+
+
 DoStopMicropolis()
 {
   (void)XSetErrorHandler(CatchXError);

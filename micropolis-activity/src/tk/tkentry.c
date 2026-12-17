@@ -29,6 +29,8 @@ static char rcsid[] = "$Header: /user6/ouster/wish/RCS/tkEntry.c,v 1.37 92/08/21
  */
 
 typedef struct {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the entry. NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
@@ -304,6 +306,7 @@ Tk_EntryCmd(clientData, interp, argc, argv)
 
     entryPtr = (Entry *) ckalloc(sizeof(Entry));
     entryPtr->tkwin = new;
+    entryPtr->display = Tk_Display(new);
     entryPtr->interp = interp;
     entryPtr->numChars = 0;
     entryPtr->string = (char *) ckalloc(1);
@@ -653,7 +656,7 @@ DestroyEntry(clientData)
 	entryPtr->cursorBlinkHandler = NULL;
     }
     if (entryPtr->cursor != None) {
-	Tk_FreeCursor(entryPtr->cursor);
+	Tk_FreeCursor(entryPtr->display, entryPtr->cursor);
     }
     if (entryPtr->scrollCmd != NULL) {
         ckfree(entryPtr->scrollCmd);

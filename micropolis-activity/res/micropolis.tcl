@@ -413,8 +413,8 @@ sim ResetDynamic
 # the font in res (because it's already in the system fonts).  These lines
 # are for other systems that lack the font.
 set FontPath "[pwd]/res/dejavu-lgc"
-system "xset -fp \"$FontPath\" >&/dev/null"
-system "xset +fp \"$FontPath\" >&/dev/null"
+system "xset -fp \"$FontPath\" >/dev/null 2>&1"
+system "xset +fp \"$FontPath\" >/dev/null 2>&1"
 
 
 ########################################################################
@@ -3161,7 +3161,7 @@ proc ShowScenarioOf {head} {
 
 
 proc WithdrawScenarioOf {head} {
-  set win WindowLink $head.scenario]
+  set win [WindowLink $head.scenario]
   if {$win != {}} {
     wm withdraw $win
   }
@@ -3945,9 +3945,6 @@ proc WithdrawPlayers {} {
 
 
 proc UpdatePlayers {} {
-  # TODO: Disabled for new scenario window.
-  return
-
   global HeadWindows PlayerWindows
 
   set players ""
@@ -4782,6 +4779,43 @@ proc DoIResign {head} {
   if {([sim Players] == 0) ||
       ([llength $VotesForAsk] >= [sim Players])} {
     sim ReallyQuit
+  }
+}
+
+
+# A display without its screen number: player2:0 for player2:0.0.
+proc DisplayBase {display} {
+  set c [string first : $display]
+  set rest [string range $display [expr $c+1] end]
+  set dot [string first . $rest]
+  if {$dot >= 0} {
+    set rest [string range $rest 0 [expr $dot-1]]
+  }
+  return "[string range $display 0 $c]$rest"
+}
+
+
+# The C calls this when a display's connection fails (CatchXIOError): that
+# player's machine went away, so their windows go, as when they resign.
+proc UIDisplayLost {display} {
+  global HeadWindows VotesForAsk
+  set base [DisplayBase $display]
+  set lost 0
+  foreach head $HeadWindows {
+    set screen [winfo screen $head]
+    if {"[DisplayBase $screen]" == "$base"} {
+      CrushHead $head
+      DecRefDisplay $screen
+      incr lost
+    }
+  }
+  if {$lost} {
+    UISetMessage "The player on X11 Display $base has left."
+    UpdatePlayers
+    if {([sim Players] == 0) ||
+        ([llength $VotesForAsk] >= [sim Players])} {
+      sim ReallyQuit
+    }
   }
 }
 

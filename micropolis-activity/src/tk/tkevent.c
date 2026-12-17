@@ -1540,6 +1540,21 @@ Tk_MainLoop()
 	Tk_DoOneEvent(0);
     }
 }
+
+/*
+ * TkResetHandlers --
+ *
+ *	Forgets the event handlers in progress, after a longjmp out of
+ *	them back to the main loop: their InProgress records were on the
+ *	stack it unwound.
+ */
+
+void
+TkResetHandlers()
+{
+    pendingPtr = NULL;
+    genericHandlersActive = 0;
+}
 
 /*
  *----------------------------------------------------------------------

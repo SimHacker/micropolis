@@ -38,6 +38,11 @@
 #define TCL_TM_GMTOFF
 #endif
 
+/* glibc 2.27 dropped matherr and its DOMAIN, SING and other codes. */
+#ifdef IS_LINUX
+#define TCL_IEEE_FP_MATH
+#endif
+
 typedef void *void_pt;
 
 /*

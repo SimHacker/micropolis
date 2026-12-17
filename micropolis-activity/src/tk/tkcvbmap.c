@@ -81,7 +81,8 @@ static int		ConfigureBitmap _ANSI_ARGS_((
 			    char **argv, int flags));
 static int		CreateBitmap _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    struct Tk_Item *itemPtr, int argc, char **argv));
-static void		DeleteBitmap _ANSI_ARGS_((Tk_Item *itemPtr));
+static void		DeleteBitmap _ANSI_ARGS_((Tk_Canvas *canvasPtr,
+			    Tk_Item *itemPtr));
 static void		DisplayBitmap _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    Tk_Item *itemPtr, Drawable dst));
 static void		ScaleBitmap _ANSI_ARGS_((Tk_Canvas *canvasPtr,
@@ -178,7 +179,7 @@ CreateBitmap(canvasPtr, itemPtr, argc, argv)
     }
 
     if (ConfigureBitmap(canvasPtr, itemPtr, argc-2, argv+2, 0) != TCL_OK) {
-	DeleteBitmap(itemPtr);
+	DeleteBitmap(canvasPtr, itemPtr);
 	return TCL_ERROR;
     }
     return TCL_OK;
@@ -307,16 +308,17 @@ ConfigureBitmap(canvasPtr, itemPtr, argc, argv, flags)
  */
 
 static void
-DeleteBitmap(itemPtr)
+DeleteBitmap(canvasPtr, itemPtr)
+    Tk_Canvas *canvasPtr;		/* Canvas containing item. */
     Tk_Item *itemPtr;			/* Item that is being deleted. */
 {
     register BitmapItem *bmapPtr = (BitmapItem *) itemPtr;
 
     if (bmapPtr->bitmap != None) {
 #if defined(USE_XPM3)
-        Tk_FreePixmap(bmapPtr->bitmap);
+        Tk_FreePixmap(canvasPtr->display, bmapPtr->bitmap);
 #else
-        Tk_FreeBitmap(bmapPtr->bitmap);
+        Tk_FreeBitmap(canvasPtr->display, bmapPtr->bitmap);
 #endif
     }
     if (bmapPtr->fgColor != NULL) {
@@ -374,9 +376,9 @@ ComputeBitmapBbox(canvasPtr, bmapPtr)
      */
 
 #if defined(USE_XPM3)
-    Tk_SizeOfPixmap(bmapPtr->bitmap, &width, &height);
+    Tk_SizeOfPixmap(canvasPtr->display, bmapPtr->bitmap, &width, &height);
 #else
-    Tk_SizeOfBitmap(bmapPtr->bitmap, &width, &height);
+    Tk_SizeOfBitmap(canvasPtr->display, bmapPtr->bitmap, &width, &height);
 #endif
     switch (bmapPtr->anchor) {
 	case TK_ANCHOR_N:

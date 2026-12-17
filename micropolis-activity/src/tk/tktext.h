@@ -173,6 +173,8 @@ typedef struct TkTextSearch {
  */
 
 typedef struct TkText {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the text.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
@@ -385,7 +387,8 @@ extern void		TkTextCreateDInfo _ANSI_ARGS_((TkText *textPtr));
 extern TkTextTag *	TkTextCreateTag _ANSI_ARGS_((TkText *textPtr,
 			    char *tagName));
 extern void		TkTextFreeDInfo _ANSI_ARGS_((TkText *textPtr));
-extern void		TkTextFreeTag _ANSI_ARGS_((TkTextTag *tagPtr));
+extern void		TkTextFreeTag _ANSI_ARGS_((TkText *textPtr,
+			    TkTextTag *tagPtr));
 extern int		TkTextGetIndex _ANSI_ARGS_((Tcl_Interp *interp,
 			    TkText *textPtr, char *string, int *lineIndexPtr,
 			    int *chPtr));

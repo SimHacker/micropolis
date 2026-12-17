@@ -434,7 +434,7 @@ DoConfig(interp, tkwin, specPtr, value, valueIsUid, widgRec)
 		}
 		old = *((Pixmap *) ptr);
 		if (old != None) {
-		    Tk_FreeBitmap(old);
+		    Tk_FreeBitmap(Tk_Display(tkwin), old);
 		}
 		*((Pixmap *) ptr) = new;
 		break;
@@ -454,7 +454,7 @@ DoConfig(interp, tkwin, specPtr, value, valueIsUid, widgRec)
 		}
 		old = *((Pixmap *) ptr);
 		if (old != None) {
-		    Tk_FreePixmap(old);
+		    Tk_FreePixmap(Tk_Display(tkwin), old);
 		}
 		*((Pixmap *) ptr) = new;
 		break;
@@ -500,7 +500,7 @@ DoConfig(interp, tkwin, specPtr, value, valueIsUid, widgRec)
 		}
 		old = *((Cursor *) ptr);
 		if (old != None) {
-		    Tk_FreeCursor(old);
+		    Tk_FreeCursor(Tk_Display(tkwin), old);
 		}
 		*((Cursor *) ptr) = new;
 		if (specPtr->type == TK_CONFIG_ACTIVE_CURSOR) {
@@ -755,7 +755,7 @@ FormatConfigInfo(tkwin, specPtr, widgRec)
 	case TK_CONFIG_BITMAP: {
 	    Pixmap pixmap = *((Pixmap *) ptr);
 	    if (pixmap != None) {
-		argv[4] = Tk_NameOfBitmap(pixmap);
+		argv[4] = Tk_NameOfBitmap(Tk_Display(tkwin), pixmap);
 	    }
 	    break;
 	}
@@ -763,7 +763,7 @@ FormatConfigInfo(tkwin, specPtr, widgRec)
 	case TK_CONFIG_PIXMAP: {
 	    Pixmap pixmap = *((Pixmap *) ptr);
 	    if (pixmap != None) {
-	        argv[4] = Tk_NameOfPixmap(pixmap);
+	        argv[4] = Tk_NameOfPixmap(Tk_Display(tkwin), pixmap);
 	    }
 	    break;
 	}
@@ -782,7 +782,7 @@ FormatConfigInfo(tkwin, specPtr, widgRec)
 	case TK_CONFIG_ACTIVE_CURSOR: {
 	    Cursor cursor = *((Cursor *) ptr);
 	    if (cursor != None) {
-		argv[4] = Tk_NameOfCursor(cursor);
+		argv[4] = Tk_NameOfCursor(Tk_Display(tkwin), cursor);
 	    }
 	    break;
 	}

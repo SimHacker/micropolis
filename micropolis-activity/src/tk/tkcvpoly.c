@@ -74,7 +74,8 @@ static int		ConfigurePolygon _ANSI_ARGS_((
 			    char **argv, int flags));
 static int		CreatePolygon _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    struct Tk_Item *itemPtr, int argc, char **argv));
-static void		DeletePolygon _ANSI_ARGS_((Tk_Item *itemPtr));
+static void		DeletePolygon _ANSI_ARGS_((Tk_Canvas *canvasPtr,
+			    Tk_Item *itemPtr));
 static void		DisplayPolygon _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    Tk_Item *itemPtr, Drawable dst));
 static int		PolygonCoords _ANSI_ARGS_((Tk_Canvas *canvasPtr,
@@ -199,7 +200,7 @@ CreatePolygon(canvasPtr, itemPtr, argc, argv)
     }
 
     error:
-    DeletePolygon(itemPtr);
+    DeletePolygon(canvasPtr, itemPtr);
     return TCL_ERROR;
 }
 
@@ -379,7 +380,8 @@ ConfigurePolygon(canvasPtr, itemPtr, argc, argv, flags)
  */
 
 static void
-DeletePolygon(itemPtr)
+DeletePolygon(canvasPtr, itemPtr)
+    Tk_Canvas *canvasPtr;		/* Canvas containing item. */
     Tk_Item *itemPtr;			/* Item that is being deleted. */
 {
     register PolygonItem *polyPtr = (PolygonItem *) itemPtr;
@@ -391,7 +393,7 @@ DeletePolygon(itemPtr)
 	Tk_FreeColor(polyPtr->fg);
     }
     if (polyPtr->fillStipple != None) {
-	Tk_FreeBitmap(polyPtr->fillStipple);
+	Tk_FreeBitmap(canvasPtr->display, polyPtr->fillStipple);
     }
     if (polyPtr->gc != None) {
 	Tk_FreeGC(polyPtr->gc);

@@ -518,8 +518,10 @@ extern void		Tk_Fill3DRectangle _ANSI_ARGS_((Display *display,
 			    int y, int width, int height, int borderWidth,
 			    int relief));
 extern void		Tk_Free3DBorder _ANSI_ARGS_((Tk_3DBorder border));
-extern void		Tk_FreeBitmap _ANSI_ARGS_((Pixmap bitmap));
-extern void		Tk_FreePixmap _ANSI_ARGS_((Pixmap bitmap));
+extern void		Tk_FreeBitmap _ANSI_ARGS_((Display *display,
+			    Pixmap bitmap));
+extern void		Tk_FreePixmap _ANSI_ARGS_((Display *display,
+			    Pixmap bitmap));
 extern void		Tk_FreeColor _ANSI_ARGS_((XColor *colorPtr));
 extern int		Tk_IndexOfScreen _ANSI_ARGS_((Screen *screen));
 extern int		Tk_DefaultDepth _ANSI_ARGS_((Screen *screen));
@@ -528,7 +530,8 @@ extern Colormap		Tk_DefaultColormap _ANSI_ARGS_((Screen *screen));
 extern Window		Tk_DefaultRootWindow _ANSI_ARGS_((Display *dpy));
 extern GC		Tk_DefaultGC _ANSI_ARGS_((Screen *screen));
 extern Pixmap		Tk_DefaultPixmap _ANSI_ARGS_((Screen *screen));
-extern void		Tk_FreeCursor _ANSI_ARGS_((Cursor cursor));
+extern void		Tk_FreeCursor _ANSI_ARGS_((Display *display,
+			    Cursor cursor));
 extern void		Tk_FreeFontStruct _ANSI_ARGS_((
 			    XFontStruct *fontStructPtr));
 extern void		Tk_FreeGC _ANSI_ARGS_((GC gc));
@@ -608,11 +611,14 @@ extern void		Tk_MoveWindow _ANSI_ARGS_((Tk_Window tkwin, int x,
 			    int y));
 extern char *		Tk_NameOf3DBorder _ANSI_ARGS_((Tk_3DBorder border));
 extern char *		Tk_NameOfAnchor _ANSI_ARGS_((Tk_Anchor anchor));
-extern char *		Tk_NameOfBitmap _ANSI_ARGS_((Pixmap bitmap));
-extern char *		Tk_NameOfPixmap _ANSI_ARGS_((Pixmap bitmap));
+extern char *		Tk_NameOfBitmap _ANSI_ARGS_((Display *display,
+			    Pixmap bitmap));
+extern char *		Tk_NameOfPixmap _ANSI_ARGS_((Display *display,
+			    Pixmap bitmap));
 extern char *		Tk_NameOfCapStyle _ANSI_ARGS_((int cap));
 extern char *		Tk_NameOfColor _ANSI_ARGS_((XColor *colorPtr));
-extern char *		Tk_NameOfCursor _ANSI_ARGS_((Cursor cursor));
+extern char *		Tk_NameOfCursor _ANSI_ARGS_((Display *display,
+			    Cursor cursor));
 extern char *		Tk_NameOfFontStruct _ANSI_ARGS_((
 			    XFontStruct *fontStructPtr));
 extern char *		Tk_NameOfJoinStyle _ANSI_ARGS_((int join));
@@ -654,9 +660,11 @@ extern void		Tk_SetWindowBorderPixmap _ANSI_ARGS_((Tk_Window tkwin,
 			    Pixmap pixmap));
 extern void		Tk_ShareEvents _ANSI_ARGS_((Tk_Window tkwin,
 			    Tk_Uid groupId));
-extern void		Tk_SizeOfBitmap _ANSI_ARGS_((Pixmap bitmap,
+extern void		Tk_SizeOfBitmap _ANSI_ARGS_((Display *display,
+			    Pixmap bitmap,
 			    unsigned int *widthPtr, unsigned int *heightPtr));
-extern void		Tk_SizeOfPixmap _ANSI_ARGS_((Pixmap bitmap,
+extern void		Tk_SizeOfPixmap _ANSI_ARGS_((Display *display,
+			    Pixmap bitmap,
 			    unsigned int *widthPtr, unsigned int *heightPtr));
 extern void		Tk_Sleep _ANSI_ARGS_((int ms));
 extern void		Tk_UndefineCursor _ANSI_ARGS_((Tk_Window window));

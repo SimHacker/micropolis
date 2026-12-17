@@ -83,7 +83,8 @@ static int		ConfigureArrows _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    LineItem *linePtr));
 static int		CreateLine _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    struct Tk_Item *itemPtr, int argc, char **argv));
-static void		DeleteLine _ANSI_ARGS_((Tk_Item *itemPtr));
+static void		DeleteLine _ANSI_ARGS_((Tk_Canvas *canvasPtr,
+			    Tk_Item *itemPtr));
 static void		DisplayLine _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    Tk_Item *itemPtr, Drawable dst));
 static int		LineCoords _ANSI_ARGS_((Tk_Canvas *canvasPtr,
@@ -274,7 +275,7 @@ CreateLine(canvasPtr, itemPtr, argc, argv)
     }
 
     error:
-    DeleteLine(itemPtr);
+    DeleteLine(canvasPtr, itemPtr);
     return TCL_ERROR;
 }
 
@@ -486,7 +487,8 @@ ConfigureLine(canvasPtr, itemPtr, argc, argv, flags)
  */
 
 static void
-DeleteLine(itemPtr)
+DeleteLine(canvasPtr, itemPtr)
+    Tk_Canvas *canvasPtr;		/* Canvas containing item. */
     Tk_Item *itemPtr;			/* Item that is being deleted. */
 {
     register LineItem *linePtr = (LineItem *) itemPtr;
@@ -498,7 +500,7 @@ DeleteLine(itemPtr)
 	Tk_FreeColor(linePtr->fg);
     }
     if (linePtr->fillStipple != None) {
-	Tk_FreeBitmap(linePtr->fillStipple);
+	Tk_FreeBitmap(canvasPtr->display, linePtr->fillStipple);
     }
     if (linePtr->gc != None) {
 	Tk_FreeGC(linePtr->gc);

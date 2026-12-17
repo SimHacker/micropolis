@@ -286,6 +286,7 @@ Tk_CanvasCmd(clientData, interp, argc, argv)
 
     canvasPtr = (Tk_Canvas *) ckalloc(sizeof(Tk_Canvas));
     canvasPtr->tkwin = new;
+    canvasPtr->display = Tk_Display(new);
     canvasPtr->interp = interp;
     canvasPtr->firstItemPtr = NULL;
     canvasPtr->lastItemPtr = NULL;
@@ -746,7 +747,7 @@ CanvasWidgetCmd(clientData, interp, argc, argv)
 		itemPtr != NULL; itemPtr = NextItem(&search)) {
 	    EventuallyRedrawArea(canvasPtr, itemPtr->x1, itemPtr->y1,
 		itemPtr->x2, itemPtr->y2);
-	    (*itemPtr->typePtr->deleteProc)(itemPtr);
+	    (*itemPtr->typePtr->deleteProc)(canvasPtr, itemPtr);
 	    if (itemPtr->tagPtr != itemPtr->staticTagSpace) {
 		ckfree((char *) itemPtr->tagPtr);
 	    }
@@ -1320,7 +1321,7 @@ DestroyCanvas(clientData)
     for (itemPtr = canvasPtr->firstItemPtr; itemPtr != NULL;
 	    itemPtr = canvasPtr->firstItemPtr) {
 	canvasPtr->firstItemPtr = itemPtr->nextPtr;
-	(*itemPtr->typePtr->deleteProc)(itemPtr);
+	(*itemPtr->typePtr->deleteProc)(canvasPtr, itemPtr);
 	if (itemPtr->tagPtr != itemPtr->staticTagSpace) {
 	    ckfree((char *) itemPtr->tagPtr);
 	}
@@ -1359,7 +1360,7 @@ DestroyCanvas(clientData)
 	ckfree(canvasPtr->regionString);
     }
     if (canvasPtr->cursor != None) {
-	Tk_FreeCursor(canvasPtr->cursor);
+	Tk_FreeCursor(canvasPtr->display, canvasPtr->cursor);
     }
     ckfree((char *) canvasPtr);
 }

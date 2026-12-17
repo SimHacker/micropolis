@@ -207,6 +207,7 @@ Tk_TextCmd(clientData, interp, argc, argv)
 
     textPtr = (TkText *) ckalloc(sizeof(TkText));
     textPtr->tkwin = new;
+    textPtr->display = Tk_Display(new);
     textPtr->interp = interp;
     textPtr->tree = TkBTreeCreate();
     Tcl_InitHashTable(&textPtr->tagTable, TCL_STRING_KEYS);
@@ -585,7 +586,7 @@ DestroyText(clientData)
     for (hPtr = Tcl_FirstHashEntry(&textPtr->tagTable, &search);
 	    hPtr != NULL; hPtr = Tcl_NextHashEntry(&search)) {
 	tagPtr = (TkTextTag *) Tcl_GetHashValue(hPtr);
-	TkTextFreeTag(tagPtr);
+	TkTextFreeTag(textPtr, tagPtr);
     }
     Tcl_DeleteHashTable(&textPtr->tagTable);
     for (hPtr = Tcl_FirstHashEntry(&textPtr->markTable, &search);
@@ -597,7 +598,7 @@ DestroyText(clientData)
 	Tk_Free3DBorder(textPtr->border);
     }
     if (textPtr->cursor != None) {
-	Tk_FreeCursor(textPtr->cursor);
+	Tk_FreeCursor(textPtr->display, textPtr->cursor);
     }
     if (textPtr->fgColor != NULL) {
 	Tk_FreeColor(textPtr->fgColor);

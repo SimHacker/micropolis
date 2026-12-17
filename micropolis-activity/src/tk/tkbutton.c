@@ -32,6 +32,8 @@ static char rcsid[] = "$Header: /user6/ouster/wish/RCS/tkButton.c,v 1.69 92/08/2
  */
 
 typedef struct {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the button.  NULL
 				 * means that the window has been destroyed. */
     Tcl_Interp *interp;		/* Interpreter associated with button. */
@@ -402,6 +404,7 @@ Tk_ButtonCmd(clientData, interp, argc, argv)
 
     butPtr = (Button *) ckalloc(sizeof(Button));
     butPtr->tkwin = new;
+    butPtr->display = Tk_Display(new);
     butPtr->interp = interp;
     butPtr->type = type;
     butPtr->text = NULL;
@@ -659,9 +662,9 @@ DestroyButton(clientData)
     }
     if (butPtr->bitmap != None) {
 #if defined(USE_XPM3)
-      Tk_FreePixmap(butPtr->bitmap);
+      Tk_FreePixmap(butPtr->display, butPtr->bitmap);
 #else
-      Tk_FreeBitmap(butPtr->bitmap);
+      Tk_FreeBitmap(butPtr->display, butPtr->bitmap);
 #endif
     }
     if (butPtr->normalBorder != NULL) {
@@ -689,7 +692,7 @@ DestroyButton(clientData)
 	Tk_FreeGC(butPtr->activeTextGC);
     }
     if (butPtr->gray != None) {
-	Tk_FreeBitmap(butPtr->gray);
+	Tk_FreeBitmap(butPtr->display, butPtr->gray);
     }
     if (butPtr->disabledGC != None) {
 	Tk_FreeGC(butPtr->disabledGC);
@@ -713,7 +716,7 @@ DestroyButton(clientData)
 	ckfree(butPtr->offValue);
     }
     if (butPtr->cursor != None) {
-	Tk_FreeCursor(butPtr->cursor);
+	Tk_FreeCursor(butPtr->display, butPtr->cursor);
     }
     if (butPtr->command != NULL) {
 	ckfree(butPtr->command);
@@ -1030,9 +1033,9 @@ DisplayButton(clientData)
 	unsigned int width, height;
 
 #if defined(USE_XPM3)
-	Tk_SizeOfPixmap(butPtr->bitmap, &width, &height);
+	Tk_SizeOfPixmap(butPtr->display, butPtr->bitmap, &width, &height);
 #else
-	Tk_SizeOfBitmap(butPtr->bitmap, &width, &height);
+	Tk_SizeOfBitmap(butPtr->display, butPtr->bitmap, &width, &height);
 #endif
 	switch (butPtr->anchor) {
 	    case TK_ANCHOR_NW: case TK_ANCHOR_W: case TK_ANCHOR_SW:
@@ -1286,9 +1289,9 @@ ComputeButtonGeometry(butPtr)
     butPtr->selectorSpace = 0;
     if (butPtr->bitmap != None) {
 #if defined(USE_XPM3)
-        Tk_SizeOfPixmap(butPtr->bitmap, &width, &height);
+        Tk_SizeOfPixmap(butPtr->display, butPtr->bitmap, &width, &height);
 #else
-        Tk_SizeOfBitmap(butPtr->bitmap, &width, &height);
+        Tk_SizeOfBitmap(butPtr->display, butPtr->bitmap, &width, &height);
 #endif
 	if (butPtr->width > 0) {
 	    width = butPtr->width;

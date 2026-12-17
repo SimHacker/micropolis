@@ -72,7 +72,8 @@ static int		ConfigureRectOval _ANSI_ARGS_((
 			    char **argv, int flags));
 static int		CreateRectOval _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    struct Tk_Item *itemPtr, int argc, char **argv));
-static void		DeleteRectOval _ANSI_ARGS_((Tk_Item *itemPtr));
+static void		DeleteRectOval _ANSI_ARGS_((Tk_Canvas *canvasPtr,
+			    Tk_Item *itemPtr));
 static void		DisplayRectOval _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    Tk_Item *itemPtr, Drawable dst));
 static int		OvalToArea _ANSI_ARGS_((Tk_Canvas *canvasPtr,
@@ -208,7 +209,7 @@ CreateRectOval(canvasPtr, itemPtr, argc, argv)
     }
 
     if (ConfigureRectOval(canvasPtr, itemPtr, argc-4, argv+4, 0) != TCL_OK) {
-	DeleteRectOval(itemPtr);
+	DeleteRectOval(canvasPtr, itemPtr);
 	return TCL_ERROR;
     }
     return TCL_OK;
@@ -371,7 +372,8 @@ ConfigureRectOval(canvasPtr, itemPtr, argc, argv, flags)
  */
 
 static void
-DeleteRectOval(itemPtr)
+DeleteRectOval(canvasPtr, itemPtr)
+    Tk_Canvas *canvasPtr;		/* Canvas containing item. */
     Tk_Item *itemPtr;			/* Item that is being deleted. */
 {
     register RectOvalItem *rectOvalPtr = (RectOvalItem *) itemPtr;
@@ -383,7 +385,7 @@ DeleteRectOval(itemPtr)
 	Tk_FreeColor(rectOvalPtr->fillColor);
     }
     if (rectOvalPtr->fillStipple != None) {
-	Tk_FreeBitmap(rectOvalPtr->fillStipple);
+	Tk_FreeBitmap(canvasPtr->display, rectOvalPtr->fillStipple);
     }
     if (rectOvalPtr->outlineGC != None) {
 	Tk_FreeGC(rectOvalPtr->outlineGC);

@@ -52,6 +52,8 @@ typedef struct Element {
  */
 
 typedef struct {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the listbox.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
@@ -302,6 +304,7 @@ Tk_ListboxCmd(clientData, interp, argc, argv)
 
     listPtr = (Listbox *) ckalloc(sizeof(Listbox));
     listPtr->tkwin = new;
+    listPtr->display = Tk_Display(new);
     listPtr->interp = interp;
     listPtr->numElements = 0;
     listPtr->elementPtr = NULL;
@@ -656,7 +659,7 @@ DestroyListbox(clientData)
 	ckfree(listPtr->geometry);
     }
     if (listPtr->cursor != None) {
-	Tk_FreeCursor(listPtr->cursor);
+	Tk_FreeCursor(listPtr->display, listPtr->cursor);
     }
     if (listPtr->yScrollCmd != NULL) {
 	ckfree(listPtr->yScrollCmd);

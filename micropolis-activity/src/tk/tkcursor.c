@@ -69,12 +69,17 @@ typedef struct {
 } DataKey;
 
 /*
- * Hash table that maps from Cursor identifiers to the TkCursor structure
- * for the cursor.  This table is indexed by Cursor ids, and is used by
- * Tk_FreeCursor.
+ * Hash table that maps from cursor identifiers to the TkCursor structure
+ * for the cursor.  This table is indexed by display and X identifier:
+ * two displays can hand out the same identifier, and Micropolis opens one
+ * display per player.  It is used by Tk_FreeCursor.
  */
 
 static Tcl_HashTable idTable;
+typedef struct {
+    Display *display;		/* Display the identifier belongs to. */
+    XID id;			/* X identifier. */
+} IdKey;
 
 static int initialized = 0;	/* 0 means static structures haven't been
 				 * initialized yet. */
@@ -216,6 +221,7 @@ Tk_GetCursor(interp, tkwin, string)
 {
     NameKey key;
     Tcl_HashEntry *nameHashPtr, *idHashPtr;
+    IdKey idKey;
     register TkCursor *cursorPtr;
     int new;
     Cursor cursor;
@@ -394,11 +400,14 @@ Tk_GetCursor(interp, tkwin, string)
     cursorPtr->refCount = 1;
     cursorPtr->otherTable = &nameTable;
     cursorPtr->hashPtr = nameHashPtr;
-    idHashPtr = Tcl_CreateHashEntry(&idTable, (char *) cursorPtr->cursor,
-	    &new);
+    idKey.display = cursorPtr->display;
+    idKey.id = cursorPtr->cursor;
+    idHashPtr = Tcl_CreateHashEntry(&idTable, (char *) &idKey, &new);
     if (!new) {
-/* deh patched to support multiple displays */
-/*	panic("cursor already registered in Tk_GetCursor"); */
+	/*
+	 * The same X resource on the same display under a second name.
+	 * It stays allocated, since the first name no longer finds it.
+	 */
         cursorPtr->refCount = 1000;
     }
     Tcl_SetHashValue(nameHashPtr, cursorPtr);
@@ -458,6 +467,7 @@ Tk_GetCursorFromData(interp, tkwin, source, mask, width, height,
 {
     DataKey key;
     Tcl_HashEntry *dataHashPtr, *idHashPtr;
+    IdKey idKey;
     register TkCursor *cursorPtr;
     int new;
     XColor fgColor, bgColor;
@@ -514,10 +524,14 @@ Tk_GetCursorFromData(interp, tkwin, source, mask, width, height,
     cursorPtr->refCount = 1;
     cursorPtr->otherTable = &dataTable;
     cursorPtr->hashPtr = dataHashPtr;
-    idHashPtr = Tcl_CreateHashEntry(&idTable, (char *) cursorPtr->cursor, &new);
+    idKey.display = cursorPtr->display;
+    idKey.id = cursorPtr->cursor;
+    idHashPtr = Tcl_CreateHashEntry(&idTable, (char *) &idKey, &new);
     if (!new) {
-/* deh patched to support multiple displays */
-/*	panic("cursor already registered in Tk_GetCursorFromData"); */
+	/*
+	 * The same X resource on the same display under a second name.
+	 * It stays allocated, since the first name no longer finds it.
+	 */
         cursorPtr->refCount = 1000;
     }
     Tcl_SetHashValue(dataHashPtr, cursorPtr);
@@ -551,10 +565,12 @@ Tk_GetCursorFromData(interp, tkwin, source, mask, width, height,
  */
 
 char *
-Tk_NameOfCursor(cursor)
-    Cursor cursor;			/* Cursor to be released. */
+Tk_NameOfCursor(display, cursor)
+    Display *display;			/* Display cursor belongs to. */
+    Cursor cursor;			/* Cursor whose name is wanted. */
 {
     Tcl_HashEntry *idHashPtr;
+    IdKey idKey;
     TkCursor *cursorPtr;
     static char string[20];
 
@@ -563,7 +579,9 @@ Tk_NameOfCursor(cursor)
 	sprintf(string, "cursor id 0x%x", cursor);
 	return string;
     }
-    idHashPtr = Tcl_FindHashEntry(&idTable, (char *) cursor);
+    idKey.display = display;
+    idKey.id = cursor;
+    idHashPtr = Tcl_FindHashEntry(&idTable, (char *) &idKey);
     if (idHashPtr == NULL) {
 	goto printid;
     }
@@ -593,17 +611,21 @@ Tk_NameOfCursor(cursor)
  */
 
 void
-Tk_FreeCursor(cursor)
+Tk_FreeCursor(display, cursor)
+    Display *display;			/* Display cursor belongs to. */
     Cursor cursor;			/* Cursor to be released. */
 {
     Tcl_HashEntry *idHashPtr;
+    IdKey idKey;
     register TkCursor *cursorPtr;
 
     if (!initialized) {
 	panic("Tk_FreeCursor called before Tk_GetCursor");
     }
 
-    idHashPtr = Tcl_FindHashEntry(&idTable, (char *) cursor);
+    idKey.display = display;
+    idKey.id = cursor;
+    idHashPtr = Tcl_FindHashEntry(&idTable, (char *) &idKey);
     if (idHashPtr == NULL) {
 	panic("Tk_FreeCursor received unknown cursor argument");
     }
@@ -637,7 +659,7 @@ static void
 CursorInit()
 {
     initialized = 1;
-    Tcl_InitHashTable(&nameTable, sizeof(NameKey)/sizeof(long));
-    Tcl_InitHashTable(&dataTable, sizeof(DataKey)/sizeof(long));
-    Tcl_InitHashTable(&idTable, TCL_ONE_WORD_KEYS);
+    Tcl_InitHashTable(&nameTable, sizeof(NameKey)/sizeof(int));
+    Tcl_InitHashTable(&dataTable, sizeof(DataKey)/sizeof(int));
+    Tcl_InitHashTable(&idTable, sizeof(IdKey)/sizeof(int));
 }

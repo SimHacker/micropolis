@@ -30,6 +30,8 @@ static char rcsid[] = "$Header: /user6/ouster/wish/RCS/tkScale.c,v 1.28 92/08/21
  */
 
 typedef struct {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the scale.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
@@ -278,6 +280,7 @@ Tk_ScaleCmd(clientData, interp, argc, argv)
 
     scalePtr = (Scale *) ckalloc(sizeof(Scale));
     scalePtr->tkwin = new;
+    scalePtr->display = Tk_Display(new);
     scalePtr->interp = interp;
     scalePtr->value = 0;
     scalePtr->command = NULL;
@@ -453,7 +456,7 @@ DestroyScale(clientData)
 	Tk_FreeGC(scalePtr->textGC);
     }
     if (scalePtr->cursor != None) {
-	Tk_FreeCursor(scalePtr->cursor);
+	Tk_FreeCursor(scalePtr->display, scalePtr->cursor);
     }
     ckfree((char *) scalePtr);
 }

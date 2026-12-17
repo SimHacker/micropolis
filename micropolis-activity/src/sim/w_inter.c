@@ -89,6 +89,8 @@
  */
 
 typedef struct {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the interval.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
@@ -345,6 +347,7 @@ Tk_IntervalCmd(clientData, interp, argc, argv)
 
     intervalPtr = (Interval *) ckalloc(sizeof(Interval));
     intervalPtr->tkwin = new;
+    intervalPtr->display = Tk_Display(new);
     intervalPtr->interp = interp;
     intervalPtr->minValue = 0;
     intervalPtr->maxValue = 0;
@@ -544,7 +547,7 @@ DestroyInterval(clientData)
 	Tk_FreeGC(intervalPtr->textGC);
     }
     if (intervalPtr->cursor != None) {
-	Tk_FreeCursor(intervalPtr->cursor);
+	Tk_FreeCursor(intervalPtr->display, intervalPtr->cursor);
     }
     ckfree((char *) intervalPtr);
 }

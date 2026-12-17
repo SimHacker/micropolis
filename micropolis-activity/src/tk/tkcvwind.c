@@ -72,7 +72,8 @@ static int		ConfigureWinItem _ANSI_ARGS_((
 			    char **argv, int flags));
 static int		CreateWinItem _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    struct Tk_Item *itemPtr, int argc, char **argv));
-static void		DeleteWinItem _ANSI_ARGS_((Tk_Item *itemPtr));
+static void		DeleteWinItem _ANSI_ARGS_((Tk_Canvas *canvasPtr,
+			    Tk_Item *itemPtr));
 static void		DisplayWinItem _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    Tk_Item *itemPtr, Drawable dst));
 static void		ScaleWinItem _ANSI_ARGS_((Tk_Canvas *canvasPtr,
@@ -179,7 +180,7 @@ CreateWinItem(canvasPtr, itemPtr, argc, argv)
     }
 
     if (ConfigureWinItem(canvasPtr, itemPtr, argc-2, argv+2, 0) != TCL_OK) {
-	DeleteWinItem(itemPtr);
+	DeleteWinItem(canvasPtr, itemPtr);
 	return TCL_ERROR;
     }
     return TCL_OK;
@@ -342,7 +343,8 @@ ConfigureWinItem(canvasPtr, itemPtr, argc, argv, flags)
  */
 
 static void
-DeleteWinItem(itemPtr)
+DeleteWinItem(canvasPtr, itemPtr)
+    Tk_Canvas *canvasPtr;		/* Canvas containing item. */
     Tk_Item *itemPtr;			/* Item that is being deleted. */
 {
     register WindowItem *winItemPtr = (WindowItem *) itemPtr;

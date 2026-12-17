@@ -192,6 +192,8 @@ static Tk_ConfigSpec entryConfigSpecs[] = {
  */
 
 typedef struct PieMenu {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;
     Tcl_Interp *interp;
     char *title;
@@ -428,6 +430,7 @@ Tk_PieMenuCmd(clientData, interp, argc, argv)
 
     menuPtr = (PieMenu *) ckalloc(sizeof(PieMenu));
     menuPtr->tkwin = new;
+    menuPtr->display = Tk_Display(new);
     menuPtr->interp = interp;
     menuPtr->title = NULL;
     menuPtr->titleLength = 0;
@@ -992,7 +995,7 @@ DestroyPieMenu(clientData)
 	Tk_FreeGC(menuPtr->activeGC);
     }
     if (menuPtr->cursor != None) {
-	Tk_FreeCursor(menuPtr->cursor);
+	Tk_FreeCursor(menuPtr->display, menuPtr->cursor);
     }
     ckfree((char *) menuPtr);
 }
@@ -1032,7 +1035,7 @@ DestroyPieMenuEntry(clientData)
 	ckfree(mePtr->label);
     }
     if (mePtr->bitmap != None) {
-	Tk_FreePixmap(mePtr->bitmap);
+	Tk_FreePixmap(menuPtr->display, mePtr->bitmap);
     }
     if (mePtr->border != NULL) {
 	Tk_Free3DBorder(mePtr->border);
@@ -1477,7 +1480,7 @@ UpdatePieMenuEntries(menuPtr)
 	if (mePtr->bitmap != None) {
 	    unsigned int width, height;
 
-	    Tk_SizeOfPixmap(mePtr->bitmap, &width, &height);
+	    Tk_SizeOfPixmap(menuPtr->display, mePtr->bitmap, &width, &height);
             XCopyArea(Tk_Display(tkwin), mePtr->bitmap, Tk_WindowId(tkwin),
 		      gc, 0, 0, width, height,
 		      mePtr->label_x, mePtr->label_y);
@@ -2110,7 +2113,7 @@ LayoutPieMenu(menu)
     if (it->bitmap != None) {
       unsigned int bitmapWidth, bitmapHeight;
 
-      Tk_SizeOfPixmap(it->bitmap, &bitmapWidth, &bitmapHeight);
+      Tk_SizeOfPixmap(menu->display, it->bitmap, &bitmapWidth, &bitmapHeight);
       it->height = bitmapHeight;
       it->width = bitmapWidth;
     } else {

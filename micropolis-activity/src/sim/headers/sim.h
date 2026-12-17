@@ -669,6 +669,11 @@ extern Tcl_Interp *tk_mainInterp;
 extern Tk_Window MainWindow;
 extern int FlushStyle;
 extern int GotXError;
+extern Display *XMainDisplay;
+extern Display *XLostDisplay;
+extern jmp_buf XLostJump;
+extern int XLostArmed;
+extern int CatchXIOError(Display *dpy);
 
 extern short Rand(short range);
 extern short RandInt(void);

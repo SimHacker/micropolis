@@ -29,6 +29,8 @@ static char rcsid[] = "$Header: /user6/ouster/wish/RCS/tkMessage.c,v 1.36 92/06/
  */
 
 typedef struct {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the message.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
@@ -198,6 +200,7 @@ Tk_MessageCmd(clientData, interp, argc, argv)
 
     msgPtr = (Message *) ckalloc(sizeof(Message));
     msgPtr->tkwin = new;
+    msgPtr->display = Tk_Display(new);
     msgPtr->interp = interp;
     msgPtr->string = NULL;
     msgPtr->textVarName = NULL;
@@ -332,7 +335,7 @@ DestroyMessage(clientData)
 	Tk_FreeGC(msgPtr->textGC);
     }
     if (msgPtr->cursor != None) {
-	Tk_FreeCursor(msgPtr->cursor);
+	Tk_FreeCursor(msgPtr->display, msgPtr->cursor);
     }
     ckfree((char *) msgPtr);
 }

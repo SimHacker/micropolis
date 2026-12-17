@@ -117,7 +117,8 @@ static int		ConfigureText _ANSI_ARGS_((
 			    char **argv, int flags));
 static int		CreateText _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    struct Tk_Item *itemPtr, int argc, char **argv));
-static void		DeleteText _ANSI_ARGS_((Tk_Item *itemPtr));
+static void		DeleteText _ANSI_ARGS_((Tk_Canvas *canvasPtr,
+			    Tk_Item *itemPtr));
 static void		DisplayText _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 			    Tk_Item *itemPtr, Drawable dst));
 static int		GetSelText _ANSI_ARGS_((Tk_Canvas *canvasPtr,
@@ -238,7 +239,7 @@ CreateText(canvasPtr, itemPtr, argc, argv)
     }
 
     if (ConfigureText(canvasPtr, itemPtr, argc-2, argv+2, 0) != TCL_OK) {
-	DeleteText(itemPtr);
+	DeleteText(canvasPtr, itemPtr);
 	return TCL_ERROR;
     }
     return TCL_OK;
@@ -402,7 +403,8 @@ ConfigureText(canvasPtr, itemPtr, argc, argv, flags)
  */
 
 static void
-DeleteText(itemPtr)
+DeleteText(canvasPtr, itemPtr)
+    Tk_Canvas *canvasPtr;		/* Canvas containing item. */
     Tk_Item *itemPtr;			/* Item that is being deleted. */
 {
     register TextItem *textPtr = (TextItem *) itemPtr;
@@ -417,7 +419,7 @@ DeleteText(itemPtr)
 	Tk_FreeColor(textPtr->color);
     }
     if (textPtr->stipple != None) {
-	Tk_FreeBitmap(textPtr->stipple);
+	Tk_FreeBitmap(canvasPtr->display, textPtr->stipple);
     }
     if (textPtr->gc != None) {
 	Tk_FreeGC(textPtr->gc);

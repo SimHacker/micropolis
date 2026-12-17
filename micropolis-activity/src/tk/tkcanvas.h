@@ -76,6 +76,8 @@ typedef struct Tk_Item  {
  */
 
 typedef struct {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the canvas.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
@@ -285,7 +287,8 @@ typedef int	Tk_ItemConfigureProc _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 		    Tk_Item *itemPtr, int argc, char **argv, int flags));
 typedef int	Tk_ItemCoordProc _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 		    Tk_Item *itemPtr, int argc, char **argv));
-typedef void	Tk_ItemDeleteProc _ANSI_ARGS_((Tk_Item *itemPtr));
+typedef void	Tk_ItemDeleteProc _ANSI_ARGS_((Tk_Canvas *canvasPtr,
+		    Tk_Item *itemPtr));
 typedef void	Tk_ItemDisplayProc _ANSI_ARGS_((Tk_Canvas *canvasPtr,
 		    Tk_Item *itemPtr, Drawable dst));
 typedef double	Tk_ItemPointProc _ANSI_ARGS_((Tk_Canvas *canvasPtr,

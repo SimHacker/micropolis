@@ -203,6 +203,8 @@ static Tk_ConfigSpec entryConfigSpecs[] = {
  */
 
 typedef struct Menu {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the pane.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
@@ -420,6 +422,7 @@ Tk_MenuCmd(clientData, interp, argc, argv)
 
     menuPtr = (Menu *) ckalloc(sizeof(Menu));
     menuPtr->tkwin = new;
+    menuPtr->display = Tk_Display(new);
     menuPtr->interp = interp;
     menuPtr->entries = NULL;
     menuPtr->numEntries = 0;
@@ -890,7 +893,7 @@ DestroyMenu(clientData)
 	Tk_FreeColor(menuPtr->disabledFg);
     }
     if (menuPtr->gray != None) {
-	Tk_FreeBitmap(menuPtr->gray);
+	Tk_FreeBitmap(menuPtr->display, menuPtr->gray);
     }
     if (menuPtr->disabledGC != None) {
 	Tk_FreeGC(menuPtr->disabledGC);
@@ -908,7 +911,7 @@ DestroyMenu(clientData)
 	Tk_FreeGC(menuPtr->selectorGC);
     }
     if (menuPtr->cursor != None) {
-	Tk_FreeCursor(menuPtr->cursor);
+	Tk_FreeCursor(menuPtr->display, menuPtr->cursor);
     }
     ckfree((char *) menuPtr);
 }
@@ -954,9 +957,9 @@ DestroyMenuEntry(clientData)
     }
     if (mePtr->bitmap != None) {
 #if defined(USE_XPM3)
-	Tk_FreePixmap(mePtr->bitmap);
+	Tk_FreePixmap(mePtr->menuPtr->display, mePtr->bitmap);
 #else
-	Tk_FreeBitmap(mePtr->bitmap);
+	Tk_FreeBitmap(mePtr->menuPtr->display, mePtr->bitmap);
 #endif
     }
     if (mePtr->accel != NULL) {
@@ -1376,9 +1379,9 @@ ComputeMenuGeometry(clientData)
 	    unsigned int bitmapWidth, bitmapHeight;
 
 #if defined(USE_XPM3)
-	    Tk_SizeOfPixmap(mePtr->bitmap, &bitmapWidth, &bitmapHeight);
+	    Tk_SizeOfPixmap(mePtr->menuPtr->display, mePtr->bitmap, &bitmapWidth, &bitmapHeight);
 #else
-	    Tk_SizeOfBitmap(mePtr->bitmap, &bitmapWidth, &bitmapHeight);
+	    Tk_SizeOfBitmap(mePtr->menuPtr->display, mePtr->bitmap, &bitmapWidth, &bitmapHeight);
 #endif
 	    mePtr->height = bitmapHeight;
 	    width = bitmapWidth;
@@ -1568,13 +1571,13 @@ DisplayMenu(clientData)
 	    unsigned int width, height;
 
 #if defined(USE_XPM3)        
-	    Tk_SizeOfPixmap(mePtr->bitmap, &width, &height);
+	    Tk_SizeOfPixmap(mePtr->menuPtr->display, mePtr->bitmap, &width, &height);
             XCopyArea(Tk_Display(tkwin), mePtr->bitmap, Tk_WindowId(tkwin),
                    gc, 0, 0, width, height,
                    menuPtr->borderWidth + menuPtr->selectorSpace,
                    (int) (mePtr->y + (mePtr->height - height)/2));
 #else
-	    Tk_SizeOfBitmap(mePtr->bitmap, &width, &height);
+	    Tk_SizeOfBitmap(mePtr->menuPtr->display, mePtr->bitmap, &width, &height);
 	    XCopyPlane(Tk_Display(tkwin), mePtr->bitmap, Tk_WindowId(tkwin),
 		    gc, 0, 0, width, height,
 		    menuPtr->borderWidth + menuPtr->selectorSpace,

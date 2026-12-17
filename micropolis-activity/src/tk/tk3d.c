@@ -415,7 +415,7 @@ Tk_Free3DBorder(border)
 	    Tk_FreeColor(borderPtr->darkColorPtr);
 	}
 	if (borderPtr->shadow != None) {
-	    Tk_FreeBitmap(borderPtr->shadow);
+	    Tk_FreeBitmap(borderPtr->display, borderPtr->shadow);
 	}
 	if (borderPtr->lightGC != None) {
 	    Tk_FreeGC(borderPtr->lightGC);

@@ -143,3 +143,12 @@ http://www.cherrypy.org/ticket/598
             conn = self.ConnectionClass(s, addr, self)
             self.requests.put(conn)
 
+
+========================================================================
+= Bugs in the micropolis-activity X11 version.
+========================================================================
+
+At the first January (1901 in a city generated with -g), the head
+window's control panel loses its demand and evaluation icons, and a
+gray area covers the left part of the message log. It happens with one
+player or several, on Debian bookworm with Xvfb at depth 24.

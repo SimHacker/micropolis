@@ -28,6 +28,8 @@ static char rcsid[] = "$Header: /user6/ouster/wish/RCS/tkMenubutton.c,v 1.33 92/
  */
 
 typedef struct {
+    Display *display;		/* Display containing widget.  Kept for
+				 * freeing resources once tkwin is gone. */
     Tk_Window tkwin;		/* Window that embodies the widget.  NULL
 				 * means that the window has been destroyed
 				 * but the data structures haven't yet been
@@ -283,6 +285,7 @@ Tk_MenubuttonCmd(clientData, interp, argc, argv)
 
     mbPtr = (MenuButton *) ckalloc(sizeof(MenuButton));
     mbPtr->tkwin = new;
+    mbPtr->display = Tk_Display(new);
     mbPtr->interp = interp;
     mbPtr->menuName = NULL;
     mbPtr->varName = NULL;
@@ -493,9 +496,9 @@ DestroyMenuButton(clientData)
     }
     if (mbPtr->bitmap != None) {
 #if defined(USE_XPM3)
-        Tk_FreePixmap(mbPtr->bitmap);
+        Tk_FreePixmap(mbPtr->display, mbPtr->bitmap);
 #else
-        Tk_FreeBitmap(mbPtr->bitmap);
+        Tk_FreeBitmap(mbPtr->display, mbPtr->bitmap);
 #endif
     }
     if (mbPtr->normalBorder != NULL) {
@@ -523,13 +526,13 @@ DestroyMenuButton(clientData)
 	Tk_FreeGC(mbPtr->activeTextGC);
     }
     if (mbPtr->gray != None) {
-	Tk_FreeBitmap(mbPtr->gray);
+	Tk_FreeBitmap(mbPtr->display, mbPtr->gray);
     }
     if (mbPtr->disabledGC != None) {
 	Tk_FreeGC(mbPtr->disabledGC);
     }
     if (mbPtr->cursor != None) {
-	Tk_FreeCursor(mbPtr->cursor);
+	Tk_FreeCursor(mbPtr->display, mbPtr->cursor);
     }
     ckfree((char *) mbPtr);
 }
@@ -798,9 +801,9 @@ DisplayMenuButton(clientData)
 	unsigned int width, height;
 
 #if defined(USE_XPM3)
-	Tk_SizeOfPixmap(mbPtr->bitmap, &width, &height);
+	Tk_SizeOfPixmap(mbPtr->display, mbPtr->bitmap, &width, &height);
 #else
-	Tk_SizeOfBitmap(mbPtr->bitmap, &width, &height);
+	Tk_SizeOfBitmap(mbPtr->display, mbPtr->bitmap, &width, &height);
 #endif
 	switch (mbPtr->anchor) {
 	    case TK_ANCHOR_NW: case TK_ANCHOR_W: case TK_ANCHOR_SW:
@@ -979,9 +982,9 @@ ComputeMenuButtonGeometry(mbPtr)
 
     if (mbPtr->bitmap != None) {
 #if defined(USE_XPM3)
-        Tk_SizeOfPixmap(mbPtr->bitmap, &width, &height);
+        Tk_SizeOfPixmap(mbPtr->display, mbPtr->bitmap, &width, &height);
 #else
-        Tk_SizeOfBitmap(mbPtr->bitmap, &width, &height);
+        Tk_SizeOfBitmap(mbPtr->display, mbPtr->bitmap, &width, &height);
 #endif
 	if (mbPtr->width > 0) {
 	    width = mbPtr->width;
